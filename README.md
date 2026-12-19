@@ -1,95 +1,53 @@
-# Payments & Transaction Services CA1 — Data Analysis
+# Credit Default Risk Modelling and Crypto Enforcement Fines
 
-> *Section 1: Crypto Enforcement Fines EDA & Decision Tree | Section 2: Credit Risk Analysis with ML & DNNs*
+Two separate analyses from the same assignment. Solo project, MSc FinTech, National College of Ireland, July 2026.
 
-**Payments and Transaction Services (H9PTS) — National College of Ireland**  
-**Author:** Fahad Abdul Latheef (24322865) | **MSc FinTech**
+## 1. Credit card default risk and IFRS 9
 
----
+**Question:** which customers are likely to default next month, and can the predicted probability be used for provisioning?
 
-## 📌 Overview
+**Data:** 30,000 credit card customers in Taiwan (public UCI dataset), with a 22% default rate.
 
-This assessment covers two independent data analysis tasks for the H9PTS module:
+**Method:** five models, 5-fold stratified cross-validation and balanced class weights.
 
-| Section | Dataset | Task |
-|---------|---------|------|
-| Section 1 | Crypto Enforcement Fines Database | Exploratory Data Analysis + Decision Tree Classification |
-| Section 2 | ULB Credit Card Fraud / Credit Risk | Machine Learning & Deep Neural Network Analysis |
+| Model | Test ROC-AUC |
+|---|---|
+| Random Forest | 0.777 |
+| XGBoost | 0.776 |
+| Neural network | 0.772 |
+| SVM (trained on a subsample) | 0.748 |
+| Logistic regression | 0.727 |
 
----
+**Findings**
 
-## 📊 Section 1: Crypto Enforcement Fines EDA
+- Random Forest led, with a PR-AUC of 0.56 against a 22% base rate. The neural network did no better than the tree models.
+- A recent late payment was by far the strongest warning sign (SHAP).
+- Default rates fell from 31.8% in the lowest credit limit band to 13.8% in the highest.
+- The cut-off was set at 0.35, because a missed defaulter costs more than a false alarm. Calibration was checked (Brier score 0.161).
 
-**Dataset:** `DataCryptoFines_Updated.csv` — a curated database of cryptocurrency enforcement actions by global regulators.
+**Limit:** the default probability (PD) is one input to the IFRS 9 expected credit loss formula, PD x LGD x EAD. LGD and EAD were not modelled here.
 
-### Objectives
-- Explore the distribution of fines across jurisdictions, violation types, and time periods
-- Identify trends in crypto regulatory enforcement activity
-- Build a Decision Tree classifier to predict fine categories
+## 2. Crypto enforcement fines
 
-### Key Analyses
-- Temporal trend analysis of enforcement actions (2009–2024)
-- Jurisdiction breakdown: US, EU, UK regulatory bodies
-- Violation type frequency: AML, market manipulation, unlicensed activity
-- Feature importance via Decision Tree (CART algorithm)
+**Question:** what drives the size of crypto enforcement fines, and can they be predicted?
 
-### Files
-- `CA1_Section1_CryptoFines.ipynb` — Full EDA and Decision Tree notebook
-- `DataCryptoFines_Updated.csv` — Source dataset
+**Data:** 112 enforcement cases from May 2015 to December 2025. The first 102 were provided with the assignment. I researched and added the 10 most recent. Most were brought by US regulators (lead regulator: SEC 63, DOJ 19, CFTC 16, others 14).
 
----
+**Findings**
 
-## 🤖 Section 2: Credit Risk Analysis (ML & DNNs)
+- Disclosed fines total USD 19.7 billion, but a few cases dominate, led by Celsius, Binance and Terraform. The median is USD 0.48 million and the mean is USD 175.5 million.
+- The exact size of a fine could not be predicted from the case features.
+- A decision tree that sorts cases into four severity levels reached 50% accuracy on 28 test cases. Always picking the most common level would score 36%, so this is a modest improvement.
 
-**Dataset:** ULB Credit Card Fraud / Credit Risk dataset
+## Files
 
-### Objectives
-- Apply classical ML models and deep neural networks to credit risk classification
-- Compare model performance across accuracy, precision, recall, and F1
-- Address class imbalance in financial fraud/risk datasets
+| File | Contents |
+|---|---|
+| `CA1_Section2_CreditRisk.ipynb` | Credit default models |
+| `CA1_Section1_CryptoFines.ipynb` | Crypto fines analysis |
+| `DataCryptoFines_Updated.csv` | The 112 cases (row 104 is a divider before the 10 added cases) |
+| `Payments_CA1_Report_p4-11.pdf` | Written report |
 
-### Models Applied
-- Logistic Regression (baseline)
-- Random Forest
-- XGBoost
-- Deep Neural Network (Keras/TensorFlow)
+The credit data is the UCI "Default of Credit Card Clients" dataset. Download it as `default_of_credit_card_clients.csv` to run the notebook.
 
-### Key Techniques
-- Class imbalance handling (SMOTE / class weighting)
-- Feature scaling and preprocessing pipelines
-- ROC-AUC evaluation and confusion matrix analysis
-- DNN architecture optimisation (dropout, batch normalisation)
-
-### Files
-- `CA1_Section2_CreditRisk.ipynb` — Full ML & DNN analysis notebook
-
----
-
-## 🛠️ Tech Stack
-
-| Component | Tools |
-|-----------|-------|
-| Data manipulation | pandas, NumPy |
-| Visualisation | matplotlib, seaborn |
-| ML models | scikit-learn (Decision Tree, Logistic Regression, Random Forest) |
-| Boosting | XGBoost |
-| Deep learning | TensorFlow/Keras |
-| Class balancing | imbalanced-learn (SMOTE) |
-| Environment | Google Colaboratory, Python 3.10 |
-
----
-
-## 📁 Repository Structure
-
-```
-├── CA1_Section1_CryptoFines.ipynb    # Section 1: EDA & Decision Tree
-├── CA1_Section2_CreditRisk.ipynb     # Section 2: ML & DNN analysis
-├── DataCryptoFines_Updated.csv       # Crypto fines dataset
-└── Payments_CA1_Report.pdf           # Full written report
-```
-
----
-
-## 📄 License
-
-Academic project — National College of Ireland, MSc FinTech H9PTS module.
+**Tools:** Python, pandas, scikit-learn, XGBoost, TensorFlow/Keras, SHAP
